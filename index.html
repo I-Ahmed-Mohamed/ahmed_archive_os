@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ahmed Archive OS | أرشيف أحمد الذكي</title>
+  <meta name="description" content="Personal smart archive for links, websites, notes, services, projects and references." />
+  <meta name="theme-color" content="#07111f" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="topbar glass">
+    <a class="brand" href="#">
+      <span class="brand-mark">A</span>
+      <span>
+        <strong>Ahmed Archive OS</strong>
+        <small>أرشيفك الذكي لكل لينك ومعلومة</small>
+      </span>
+    </a>
+    <nav class="nav-actions">
+      <button class="icon-btn" id="themeBtn" title="الوضع الليلي/النهاري">☀️</button>
+      <button class="icon-btn" id="exportBtn" title="تصدير نسخة احتياطية">⬇️</button>
+      <label class="icon-btn file-label" title="استيراد نسخة احتياطية">⬆️<input type="file" id="importFile" accept="application/json" hidden></label>
+      <button class="primary-btn" id="openAddBtn">+ إضافة</button>
+    </nav>
+  </header>
+
+  <main class="app-shell">
+    <section class="hero glass">
+      <div class="hero-copy">
+        <span class="kicker">Personal Knowledge Archive</span>
+        <h1>احفظ أي موقع، لينك، فكرة، مشروع، عميل، أو مصدر… وارجعله في ثانية.</h1>
+        <p>الموقع ده معمول مخصوص ليك كأرشيف شخصي. بتحط الاسم واللينك والتصنيف والتاجات، والصورة بتظهر تلقائيًا حسب الموقع من الـ favicon، وتقدر تبحث وتفلتر وتعمل نسخة احتياطية.</p>
+        <div class="hero-actions">
+          <button class="primary-btn big" id="heroAddBtn">احفظ لينك جديد</button>
+          <button class="ghost-btn big" id="demoBtn">جرب بيانات مثال</button>
+        </div>
+      </div>
+      <aside class="cmd glass">
+        <div class="cmd-top"><i></i><span>archive.run()</span></div>
+        <pre><code>&gt; save --url "website.com"
+&gt; auto-image --from favicon
+&gt; search --by name/tag/category
+&gt; restore --anytime
+&gt; backup --export json</code></pre>
+      </aside>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card glass"><strong id="totalCount">0</strong><span>كل العناصر</span></div>
+      <div class="stat-card glass"><strong id="favCount">0</strong><span>المفضلة</span></div>
+      <div class="stat-card glass"><strong id="catCount">0</strong><span>تصنيفات</span></div>
+      <div class="stat-card glass"><strong id="tagCount">0</strong><span>تاجات</span></div>
+    </section>
+
+    <section class="workspace">
+      <aside class="sidebar glass">
+        <div class="panel-head"><h2>الفلاتر</h2><button class="tiny-btn" id="clearFiltersBtn">مسح</button></div>
+        <label class="field-label">بحث سريع</label>
+        <div class="search-box"><input id="searchInput" type="search" placeholder="ابحث بالاسم، اللينك، التاج، الملاحظات..." /><span>⌕</span></div>
+        <label class="field-label">التصنيف</label>
+        <select id="categoryFilter"><option value="">كل التصنيفات</option></select>
+        <label class="field-label">النوع</label>
+        <select id="typeFilter">
+          <option value="">كل الأنواع</option>
+          <option value="website">موقع</option><option value="tool">أداة</option><option value="project">مشروع</option><option value="client">عميل</option><option value="course">كورس</option><option value="note">معلومة</option><option value="design">ديزاين</option><option value="ai">ذكاء اصطناعي</option>
+        </select>
+        <label class="check-row"><input type="checkbox" id="favoritesOnly"><span>المفضلة فقط</span></label>
+        <div class="ai-helper"><h3>مسترجع سريع</h3><p>اكتب أي كلمة في البحث: اسم موقع، عميل، نوع خدمة، تاج، أو حتى جزء من الملاحظات.</p></div>
+      </aside>
+
+      <section class="content-area">
+        <div class="toolbar glass">
+          <div><h2>العناصر المحفوظة</h2><p id="resultText">جاهز للحفظ والاسترجاع</p></div>
+          <div class="view-switch"><button class="tiny-btn active" data-view="grid">Grid</button><button class="tiny-btn" data-view="list">List</button></div>
+        </div>
+        <div id="cardsGrid" class="cards-grid"></div>
+        <div id="emptyState" class="empty-state glass">
+          <div class="empty-icon">🗂️</div><h3>لسه مفيش عناصر محفوظة</h3><p>ابدأ بإضافة أول لينك أو موقع، والصورة هتظهر تلقائيًا حسب الدومين.</p><button class="primary-btn" id="emptyAddBtn">إضافة أول عنصر</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="entryDialog" class="modal glass">
+    <form id="entryForm" method="dialog">
+      <div class="modal-head"><div><h2 id="dialogTitle">إضافة عنصر جديد</h2><p>اكتب الاسم واللينك، وسيب الصورة التلقائية تشتغل لوحدها.</p></div><button type="button" class="icon-btn" id="closeDialogBtn">×</button></div>
+      <input type="hidden" id="entryId" />
+      <div class="form-grid">
+        <label><span>الاسم</span><input id="nameInput" required placeholder="مثال: موقع بورتفوليو أحمد" /></label>
+        <label><span>اللينك</span><input id="urlInput" placeholder="https://example.com" /></label>
+        <label><span>النوع</span><select id="typeInput"><option value="website">موقع</option><option value="tool">أداة</option><option value="project">مشروع</option><option value="client">عميل</option><option value="course">كورس</option><option value="note">معلومة</option><option value="design">ديزاين</option><option value="ai">ذكاء اصطناعي</option></select></label>
+        <label><span>التصنيف</span><input id="categoryInput" list="categoryList" placeholder="مثال: شغلي / تصميم / برمجة" /><datalist id="categoryList"></datalist></label>
+        <label class="full"><span>التاجات</span><input id="tagsInput" placeholder="مثال: portfolio, angular, client, ai" /></label>
+        <label class="full"><span>رابط صورة اختياري</span><input id="imageInput" placeholder="سيبه فاضي والصورة هتتجاب تلقائيًا من الموقع" /></label>
+        <label class="full"><span>ملاحظات</span><textarea id="notesInput" rows="5" placeholder="اكتب أي تفاصيل تساعدك تسترجع الحاجة دي بعدين..."></textarea></label>
+        <label class="check-row full"><input type="checkbox" id="favoriteInput"><span>حفظ في المفضلة</span></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="ghost-btn" id="cancelBtn">إلغاء</button><button type="submit" class="primary-btn">حفظ</button></div>
+    </form>
+  </dialog>
+
+  <template id="cardTemplate">
+    <article class="archive-card glass">
+      <div class="card-media"><img alt="" loading="lazy"><button class="fav-btn" title="مفضلة">☆</button></div>
+      <div class="card-body">
+        <div class="card-meta"><span class="type-pill"></span><span class="date"></span></div>
+        <h3></h3><p class="url-line"></p><p class="notes"></p><div class="tags"></div>
+        <div class="card-actions"><a class="tiny-btn open-link" target="_blank" rel="noopener">فتح</a><button class="tiny-btn copy-btn">نسخ</button><button class="tiny-btn edit-btn">تعديل</button><button class="tiny-btn danger delete-btn">حذف</button></div>
+      </div>
+    </article>
+  </template>
+  <div id="toast" class="toast">تم الحفظ</div>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
